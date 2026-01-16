@@ -1,0 +1,3 @@
+include("/home/zcy/workspace/projects/mp-cms/cmake/CPM.cmake")
+CPMAddPackage("NAME;Eigen3;SOURCE_DIR;/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3;PATCH_COMMAND;git;restore;.;&&;git;apply;/home/zcy/workspace/projects/mp-cms/cmake/eigen3_skip_build_demo.patch;OPTIONS;BUILD_TESTING OFF;EIGEN_BUILD_DOC OFF;EIGEN_BUILD_PKGCONFIG OFF")
+set(Eigen3_FOUND TRUE)

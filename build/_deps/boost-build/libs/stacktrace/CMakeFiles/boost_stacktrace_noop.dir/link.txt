@@ -1,0 +1,1 @@
+/usr/bin/c++ -fPIC  -O3 -march=native -fopenmp -O3 -DNDEBUG -shared -Wl,--dependency-file=CMakeFiles/boost_stacktrace_noop.dir/link.d -Wl,-soname,libboost_stacktrace_noop.so.1.85.0 -o libboost_stacktrace_noop.so.1.85.0 CMakeFiles/boost_stacktrace_noop.dir/src/noop.cpp.o

@@ -1,0 +1,2 @@
+/usr/bin/ar qc libcolamd.a CMakeFiles/COLAMD_static.dir/Source/colamd.c.o CMakeFiles/COLAMD_static.dir/Source/colamd_l.c.o CMakeFiles/COLAMD_static.dir/Source/colamd_version.c.o
+/usr/bin/ranlib libcolamd.a

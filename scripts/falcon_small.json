@@ -1,0 +1,28 @@
+{
+    "paths": {
+        "bin_dir": "../build",
+        "data_root": "../data/falcon9_simp_small"
+    },
+    "model": {
+        "name": "falcon9_simp",
+        "problem": "elas",
+        "element": "tet"
+    },
+    "solver": {
+        "np": 4,
+        "nep": 50,
+        "neig": 50,
+        "shift": -1e-4
+    },
+    "partition": {
+        "algo": "normal-pd",
+        "rotate": false
+    },
+    "boundary_condition": {
+        "enabled": false,
+        "axis": 0,
+        "comparison": "lt",
+        "threshold": 0.1,
+        "penalty_factor": 1e10
+    }
+}

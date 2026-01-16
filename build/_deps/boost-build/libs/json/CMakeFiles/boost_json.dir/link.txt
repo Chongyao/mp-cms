@@ -1,0 +1,1 @@
+/usr/bin/c++ -fPIC  -O3 -march=native -fopenmp -O3 -DNDEBUG -shared -Wl,--dependency-file=CMakeFiles/boost_json.dir/link.d -Wl,-soname,libboost_json.so.1.85.0 -o libboost_json.so.1.85.0 CMakeFiles/boost_json.dir/src/src.cpp.o  -Wl,-rpath,/home/zcy/workspace/projects/mp-cms/build/_deps/boost-build/libs/container ../container/libboost_container.so.1.85.0

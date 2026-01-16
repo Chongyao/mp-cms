@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/zcy/workspace/projects/mp-cms/build/_deps/fmt-subbuild/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

@@ -1,0 +1,1 @@
+/usr/bin/c++ -fPIC  -O3 -march=native -fopenmp -O3 -DNDEBUG -shared -Wl,--dependency-file=CMakeFiles/boost_timer.dir/link.d -Wl,-soname,libboost_timer.so.1.85.0 -o libboost_timer.so.1.85.0 CMakeFiles/boost_timer.dir/src/auto_timers_construction.cpp.o CMakeFiles/boost_timer.dir/src/cpu_timer.cpp.o

@@ -1,0 +1,1 @@
+/usr/bin/c++ -fPIC  -O3 -march=native -fopenmp -O3 -DNDEBUG -shared -Wl,--dependency-file=CMakeFiles/boost_random.dir/link.d -Wl,-soname,libboost_random.so.1.85.0 -o libboost_random.so.1.85.0 CMakeFiles/boost_random.dir/src/random_device.cpp.o
