@@ -1,0 +1,21 @@
+# Build directories
+build/
+out/
+bin/
+
+# IDE settings
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Temporary files
+*.log
+*.tmp
+
+# Python
+__pycache__/
+*.pyc
+
+# Local data
+data/

@@ -1,1 +1,0 @@
-/usr/bin/cc -fPIC -O3 -DNDEBUG -shared -Wl,--dependency-file=CMakeFiles/SuiteSparseConfig.dir/link.d -Wl,-soname,libsuitesparseconfig.so.7 -o libsuitesparseconfig.so.7.8.2 CMakeFiles/SuiteSparseConfig.dir/SuiteSparse_config.c.o  -Wl,-rpath,::::::: -lm /usr/lib/libgomp.so /usr/lib/libpthread.a

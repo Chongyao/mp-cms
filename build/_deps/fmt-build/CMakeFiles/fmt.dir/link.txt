@@ -1,1 +1,0 @@
-/usr/bin/c++ -fPIC  -O3 -march=native -fopenmp -O3 -DNDEBUG -shared -Wl,--dependency-file=CMakeFiles/fmt.dir/link.d -Wl,-soname,libfmt.so.9 -o libfmt.so.9.0.0 CMakeFiles/fmt.dir/src/format.cc.o CMakeFiles/fmt.dir/src/os.cc.o  -Wl,--as-needed

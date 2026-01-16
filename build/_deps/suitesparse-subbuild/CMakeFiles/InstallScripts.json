@@ -1,7 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"/home/zcy/workspace/projects/mp-cms/build/_deps/suitesparse-subbuild/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

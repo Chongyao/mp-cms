@@ -1,3 +1,0 @@
-include("/home/zcy/workspace/projects/mp-cms/cmake/CPM.cmake")
-CPMAddPackage("NAME;SuiteSparse;SOURCE_DIR;/home/zcy/cpm_source_cache/Release-Clang/suitesparse/513c29a16f15e11f4a7b6a5c9916740d8a93550e/SuiteSparse;PATCH_COMMAND;git;restore;CHOLMOD/Partition/cholmod_metis_wrapper.c;CHOLMOD/SuiteSparse_metis/include/metis.h;CHOLMOD/SuiteSparse_metis/libmetis/frename.c;CHOLMOD/SuiteSparse_metis/libmetis/meshpart.c;SuiteSparse_config/CMakeLists.txt;&&;git;apply;/home/zcy/workspace/projects/mp-cms/cmake/suitesparse_expose_metis.patch;OPTIONS;SUITESPARSE_USE_CUDA OFF;SUITESPARSE_DEMOS OFF;SUITESPARSE_ENABLE_PROJECTS=suitesparse_config;cholmod;umfpack;spqr;CHOLMOD_PARTITION ON;CHOLMOD_SUPERNODAL ON;CHOLMOD_USE_OPENMP ON")
-set(SuiteSparse_FOUND TRUE)

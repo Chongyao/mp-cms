@@ -1,1 +1,0 @@
-/usr/bin/c++ -fPIC  -O3 -march=native -fopenmp -O3 -DNDEBUG -shared -Wl,--dependency-file=CMakeFiles/boost_stacktrace_addr2line.dir/link.d -Wl,-soname,libboost_stacktrace_addr2line.so.1.85.0 -o libboost_stacktrace_addr2line.so.1.85.0 CMakeFiles/boost_stacktrace_addr2line.dir/src/addr2line.cpp.o
