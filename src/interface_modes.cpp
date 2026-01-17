@@ -263,6 +263,24 @@ void solve_boundary_modes_grouped_chunked(std::vector<interfaceModes>& iMs, cons
             modes.topRows(inner.size()) = xi;
             modes.bottomRows(input.boundary_ids_.size()) = input.bnd_field_;
 
+            if (const char* env_p = std::getenv("CHECK_INTERFACE_MODES")) {
+                 std::vector<size_t> full_indices = inner;
+                 full_indices.insert(full_indices.end(), input.boundary_ids_.begin(), input.boundary_ids_.end());
+                 
+                 auto K_sub = extractSparseBlock<Eigen::ColMajor>(K, full_indices, full_indices);
+                 Eigen::MatrixXd K_times_modes = K_sub * modes;
+                 
+                 Eigen::MatrixXd interior_force = K_times_modes.topRows(inner.size());
+                 double force_norm = interior_force.norm();
+                 double modes_norm = modes.norm();
+                 
+                 if (force_norm > 1e-5 * modes_norm && modes_norm > 1e-10) { 
+                      spdlog::error("Stiffness Projection Check FAILED for mode {}! Interior Force Norm: {}", idx, force_norm);
+                 } else {
+                      spdlog::info("Stiffness Projection Check PASSED for mode {}. Interior Force Norm: {}", idx, force_norm);
+                 }
+            }
+
             input.bnd_field_ = std::move(modes);
         }
     }
