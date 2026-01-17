@@ -1,0 +1,282 @@
+#include "STKS_local_update.hpp"
+#include "cms_components.hpp"
+#include "cms_io.hpp"
+#include "cms_partition.hpp"
+#include "eig.hpp"
+#include "interface_modes.hpp"
+#include "read_mesh_with_origin_ids.hpp"
+#include "read_multi_fields.hpp"
+#include "partition_from_fields.hpp"
+#include "mesh_topo.hpp"
+#include "partition_topology_check.hpp"
+#include "save_spm.hpp"
+#include "Eigen_ext.hpp"
+#include "boost_program_options_helper.hpp"
+#include "timer.hpp"
+#include "vtk.h"
+#include <boost/program_options.hpp>
+#include <cstddef>
+#include <cstdlib>
+#include <filesystem>
+#include <fmt/ranges.h>
+#include <set>
+#include <spdlog/spdlog.h>
+#include <tuple>
+#include <unordered_map>
+#include <numeric>
+
+using namespace zcy;
+namespace po = boost::program_options;
+
+template <size_t NumVerts>
+std::tuple<Eigen::Matrix<double, 3, Eigen::Dynamic>, Eigen::Matrix<size_t, NumVerts, Eigen::Dynamic>> read_mesh_impl(const std::string& filename)
+{
+    Eigen::Matrix<double, 3, Eigen::Dynamic> nods;
+    Eigen::Matrix<int, NumVerts, Eigen::Dynamic> cells;
+    mesh_read_from_vtk<NumVerts, 3>(filename.c_str(), nods, cells, nullptr);
+    spdlog::info("nods size: {} x {}", nods.rows(), nods.cols());
+    spdlog::info("cells size: {} x {}", cells.rows(), cells.cols());
+    return { nods, cells.template cast<size_t>() };
+}
+
+std::tuple<Eigen::Matrix<double, 3, Eigen::Dynamic>, Eigen::Matrix<size_t, Eigen::Dynamic, Eigen::Dynamic>> read_mesh(const std::string& filename, VTK_CELL_TYPE cell_type)
+{
+    switch (cell_type) {
+    case VTK_CELL_TYPE::TRIANGLE: {
+        auto [nods, cells] = read_mesh_impl<3>(filename);
+        return { nods, cells };
+    }
+    case VTK_CELL_TYPE::TETRA: {
+        auto [nods, cells] = read_mesh_impl<4>(filename);
+        return { nods, cells };
+    }
+    case VTK_CELL_TYPE::HEXAHEDRON: {
+        auto [nods, cells] = read_mesh_impl<8>(filename);
+        return { nods, cells };
+    }
+    default:
+        spdlog::error("Unsupported cell type: {}", cell_type_2_str(cell_type));
+        throw std::runtime_error("Unsupported cell type");
+    }
+}
+
+void compute_interior_modes(const cms_partition& part, const arg_eigen_solver_options& eigen_opts, const Eigen::SparseMatrix<double>& K, const Eigen::SparseMatrix<double>& M, std::vector<Modes>& modes, bool parallel = false)
+{
+    size_t num_substructures = part.offset.size() - 2;
+    size_t start_idx = modes.size();
+    modes.resize(start_idx + num_substructures);
+
+    if (parallel && num_substructures > 1) {
+        spdlog::info("Parallel interior modes computation enabled ({} substructures)", num_substructures);
+#pragma omp parallel for schedule(dynamic)
+        for (size_t sub_id = 0; sub_id < num_substructures; ++sub_id) {
+            std::span<const size_t> substructure(part.order.data() + part.offset[sub_id], part.offset[sub_id + 1] - part.offset[sub_id]);
+            Modes m;
+            Eigen::SparseMatrix<double> Kii = indexingSparseMatrix(K, substructure);
+            Eigen::SparseMatrix<double> Mii = indexingSparseMatrix(M, substructure);
+            solve_minimal_eig_sparseB(Kii, Mii, eigen_opts.neig, m.vals, m.modes, eigen_opts.shift, 10000, eigen_opts.threshold);
+            m.ids = std::vector<size_t>(substructure.begin(), substructure.end());
+            modes[start_idx + sub_id] = std::move(m);
+        }
+    } else {
+        for (size_t sub_id = 0; sub_id < num_substructures; ++sub_id) {
+            zcy::TIMING::TIC(fmt::format("interior modes of sub {}", sub_id), true);
+            std::span<const size_t> substructure(part.order.data() + part.offset[sub_id], part.offset[sub_id + 1] - part.offset[sub_id]);
+            Modes m;
+            Eigen::SparseMatrix<double> Kii = indexingSparseMatrix(K, substructure);
+            Eigen::SparseMatrix<double> Mii = indexingSparseMatrix(M, substructure);
+            solve_minimal_eig_sparseB(Kii, Mii, eigen_opts.neig, m.vals, m.modes, eigen_opts.shift, 10000, eigen_opts.threshold);
+            m.ids = std::vector<size_t>(substructure.begin(), substructure.end());
+            modes[start_idx + sub_id] = std::move(m);
+            zcy::TIMING::TOC(fmt::format("interior modes of sub {}", sub_id), true);
+        }
+    }
+    for (size_t sub_id = 0; sub_id < num_substructures; ++sub_id) {
+        spdlog::info("top 20 eig values of {}", sub_id);
+        std::cout << modes[start_idx + sub_id].vals.transpose() << "\n";
+    }
+}
+
+struct arg_options {
+    std::string mesh_path;
+    std::string primal_field_name;
+    std::string dual_field_name;
+    std::string interior_modes_dir;
+    std::string interface_modes_dir;
+    std::string reduced_mat_path;
+    std::string matrix_path;
+    std::string cell_type_str;
+    std::string vtk_output_dir;
+    arg_eigen_solver_options eigen_opts;
+    size_t nep = 0;
+    unsigned int num_zero_eigs = 0;
+    bool write_substructure_modes = false;
+    double mu = 0.0;
+    double sigma = 0.0;
+
+    arg_options(int argc, char** argv)
+    {
+        po::options_description desc("Allowed options");
+        desc.add_options()
+            ("mesh", po::value<std::string>(&mesh_path)->required(), "path of mesh")
+            ("primal-field", po::value<std::string>(&primal_field_name)->default_value("SectorIndex"), "Primal partition field name")
+            ("dual-field", po::value<std::string>(&dual_field_name)->default_value("DualSectorIndex"), "Dual partition field name")
+            ("interface-modes-dir", po::value<std::string>(&interface_modes_dir)->required(), "path of interface modes")
+            ("interior-modes-dir", po::value<std::string>(&interior_modes_dir)->required(), "path of interior modes")
+            ("nep", po::value<size_t>(&nep)->required(), "number of eigen modes of each substructure")
+            ("reduced-mat", po::value<std::string>(&reduced_mat_path)->required(), "path of reduced matrix")
+            ("matrix-path", po::value<std::string>(&matrix_path)->required(), "path of matrix pencil")
+            ("cell-type", po::value<std::string>(&cell_type_str)->required(), "cell type: TRIANGLE, TETRA, or HEXAHEDRON")
+            ("vtk-output-dir", po::value<std::string>(&vtk_output_dir)->default_value("."), "output directory for VTK files")
+            ("num-zero-eigs", po::value<unsigned int>(&num_zero_eigs), "number of zero eigen values, default to 0.")
+            ("write-sub-modes", po::bool_switch(&write_substructure_modes), "write substructure modes to VTK files")
+            ("mu", po::value<double>(&mu)->default_value(0.0), "regularization parameter mu for K (default: 0)")
+            ("sigma", po::value<double>(&sigma)->default_value(0.0), "regularization parameter sigma for M (default: 0)");
+        add_options(desc, eigen_opts);
+        auto vm = gen_vm(argc, argv, desc);
+        parse_vm(vm, eigen_opts);
+    }
+};
+
+int main(int argc, char** argv)
+{
+    arg_options args(argc, argv);
+
+    VTK_CELL_TYPE cell_type = string_2_cell_type(args.cell_type_str);
+    int fd = (cell_type == VTK_CELL_TYPE::TRIANGLE || cell_type == VTK_CELL_TYPE::TETRA || cell_type == VTK_CELL_TYPE::HEXAHEDRON) ? 3 : 1;
+
+    // 1. Read Mesh
+    spdlog::info("Reading mesh...");
+    auto [nodes, cells] = read_mesh(args.mesh_path, cell_type);
+
+    // 2. Read Fields
+    std::map<std::string, Eigen::VectorXi> fields;
+    fields[args.primal_field_name] = Eigen::VectorXi();
+    fields[args.dual_field_name] = Eigen::VectorXi();
+    
+    spdlog::info("Reading partition fields from VTK: {} and {}", args.primal_field_name, args.dual_field_name);
+    zcy::read_vtk_point_data_fields(args.mesh_path, fields);
+    
+    if (fields[args.primal_field_name].size() == 0 || fields[args.dual_field_name].size() == 0) {
+        spdlog::error("Could not read partition fields!");
+        return 1;
+    }
+
+    // 3. Create Partitions
+    spdlog::info("Creating partitions from fields...");
+    cms_partition primal_part = zcy::create_partition_from_field(fields[args.primal_field_name], fd);
+    cms_partition dual_part = zcy::create_partition_from_field(fields[args.dual_field_name], fd);
+
+    // 4. Load Matrices
+    spdlog::info("Loading matrices...");
+    Eigen::SparseMatrix<double, Eigen::ColMajor, std::ptrdiff_t> K, M;
+    zcy::io::read_spm<Eigen::ColMajor, std::ptrdiff_t>(fmt::format("{}/K_ele.csc", args.matrix_path).c_str(), K);
+    zcy::io::read_spm<Eigen::ColMajor, std::ptrdiff_t>(fmt::format("{}/M_ele.csc", args.matrix_path).c_str(), M);
+
+    // Set boundary info (important for logic)
+    primal_part.set_blockwise_boundary(K);
+    dual_part.set_blockwise_boundary(K);
+
+    spdlog::info("Checking partition topology...");
+    auto primal_topo_result = (fd == 3)
+        ? check_partition_connectivity<3>(K, primal_part.order, primal_part.offset)
+        : check_partition_connectivity<1>(K, primal_part.order, primal_part.offset);
+
+    auto dual_topo_result = (fd == 3)
+        ? check_partition_connectivity<3>(K, dual_part.order, dual_part.offset)
+        : check_partition_connectivity<1>(K, dual_part.order, dual_part.offset);
+
+    if (!primal_topo_result.all_connected) {
+        spdlog::warn("Primal partition has disconnected substructures!");
+    }
+    if (!dual_topo_result.all_connected) {
+        spdlog::warn("Dual partition has disconnected substructures!");
+    }
+
+    // compute all the interior modes and save
+    std::vector<Modes> interior_modes;
+    zcy::TIMING::TIC("compute_interior_modes", true);
+    auto eigen_opts = args.eigen_opts;
+    eigen_opts.neig = args.nep;
+    
+    bool parallel_sub_eig = false;
+    if (const char* env = std::getenv("CMS_PARALLEL_SUB_EIG")) {
+        parallel_sub_eig = (std::string(env) == "1");
+    }
+
+    compute_interior_modes(primal_part, eigen_opts, K, M, interior_modes, parallel_sub_eig);
+    compute_interior_modes(dual_part, eigen_opts, K, M, interior_modes, parallel_sub_eig);
+    zcy::TIMING::TOC("compute_interior_modes", true);
+
+    spdlog::info("Computed {} interior modes.", interior_modes.size());
+    zcy::write_all_modes(args.interior_modes_dir, interior_modes);
+    
+    // Interface modes
+    zcy::TIMING::TIC("compute_interface_modes", true);
+    auto iMs = generate_interface_modes_input(std::vector<cms_partition> { primal_part, dual_part }, interior_modes);
+    solve_boundary_modes_grouped(iMs, K);
+    auto interface_modes = couple_interface_mdoes(iMs);
+    zcy::TIMING::TOC("compute_interface_modes", true);
+
+    // STKS
+    std::vector<Modes> modes;
+    modes.reserve(interior_modes.size() + interface_modes.size() + 1);
+    modes.insert(modes.end(), interior_modes.begin(), interior_modes.end());
+    modes.insert(modes.end(), interface_modes.begin(), interface_modes.end());
+
+    {
+        Modes rb_modes;
+        size_t num_dofs = K.rows();
+        rb_modes.ids.resize(num_dofs);
+        std::iota(rb_modes.ids.begin(), rb_modes.ids.end(), 0);
+        
+        rb_modes.modes.resize(num_dofs, 6);
+        rb_modes.modes.setZero();
+        
+        for (size_t i = 0; i < nodes.cols(); ++i) {
+            double x = nodes(0, i);
+            double y = nodes(1, i);
+            double z = nodes(2, i);
+            
+            rb_modes.modes(3*i + 0, 0) = 1.0;
+            rb_modes.modes(3*i + 1, 1) = 1.0;
+            rb_modes.modes(3*i + 2, 2) = 1.0;
+            
+            rb_modes.modes(3*i + 1, 3) = -z;
+            rb_modes.modes(3*i + 2, 3) =  y;
+            
+            rb_modes.modes(3*i + 0, 4) =  z;
+            rb_modes.modes(3*i + 2, 4) = -x;
+            
+            rb_modes.modes(3*i + 0, 5) = -y;
+            rb_modes.modes(3*i + 1, 5) =  x;
+        }
+        
+        modes.push_back(std::move(rb_modes));
+        spdlog::info("Added 6 rigid body modes.");
+    }
+
+    zcy::TIMING::TIC("compute reduced STKS", true);
+    ReducedMatrixUpdater redMat;
+    std::vector<bool> is_dirty(modes.size(), false);
+    auto [reduced_K, reduced_M] = redMat.compute(K, M, modes, is_dirty);
+    zcy::TIMING::TOC("compute reduced STKS", true);
+
+    // Save reduced matrices
+    redMat.save(args.reduced_mat_path);
+
+    // Solve reduced
+    Eigen::MatrixXd eig_vecs;
+    Eigen::VectorXd eig_vals;
+    zcy::TIMING::TIC("solve reduced eigenvalue problem", true);
+    double t_solve = 0, mu = args.mu, sigma = args.sigma;
+    solve_reduced_system_with_regularization_opt(reduced_K, reduced_M, args.eigen_opts.neig, args.eigen_opts.threshold, eig_vals, eig_vecs, t_solve, mu, sigma, args.num_zero_eigs, 1000);
+    zcy::TIMING::TOC("solve reduced eigenvalue problem", true);
+
+    std::cout << eig_vals.transpose() << "\n";
+    
+    zcy::TIMING::print();
+    spdlog::info("Total time cost: {} seconds.", zcy::TIMING::total_time_cost());
+
+    return 0;
+}
