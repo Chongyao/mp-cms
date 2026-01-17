@@ -197,6 +197,11 @@ std::vector<Modes> couple_interface_mdoes(const std::vector<interfaceModes>& dec
 
 void solve_boundary_modes_grouped(std::vector<interfaceModes>& iMs, const Eigen::SparseMatrix<double>& K)
 {
+    solve_boundary_modes_grouped_chunked(iMs, K, omp_get_max_threads());
+}
+
+void solve_boundary_modes_grouped_chunked(std::vector<interfaceModes>& iMs, const Eigen::SparseMatrix<double>& K, size_t num_chunks)
+{
     // Group by (response_partition_id, response_substructure_id)
     std::map<std::pair<size_t, size_t>, std::vector<size_t>> groups;
     for (size_t i = 0; i < iMs.size(); ++i) {
@@ -222,7 +227,7 @@ void solve_boundary_modes_grouped(std::vector<interfaceModes>& iMs, const Eigen:
             continue;
         }
 
-        // Optimization 2: Batch Solve
+        // Optimization 2 & 3: Batch Solve using chunked strategy
         // 1. Pre-calculate total columns and prepare RHS blocks
         size_t total_cols = 0;
         std::vector<Eigen::MatrixXd> rhs_blocks;
@@ -243,10 +248,8 @@ void solve_boundary_modes_grouped(std::vector<interfaceModes>& iMs, const Eigen:
             col_offset += block.cols();
         }
 
-        // 3. Batch Solve
-        Eigen::MatrixXd All_Xi = chol.solve(All_RHS);
-        // Or use solve_rhs_chunked if available/better
-        // Eigen::MatrixXd All_Xi = solve_rhs_chunked(chol, All_RHS, omp_get_max_threads());
+        // 3. Chunked Batch Solve
+        Eigen::MatrixXd All_Xi = solve_rhs_chunked(chol, All_RHS, num_chunks);
 
         // 4. Distribute results
         col_offset = 0;

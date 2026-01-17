@@ -43,4 +43,7 @@ std::vector<Modes> couple_interface_mdoes(const std::vector<interfaceModes>& dec
 // Grouped solver to reuse factorization
 void solve_boundary_modes_grouped(std::vector<interfaceModes>& iMs, const Eigen::SparseMatrix<double>& K);
 
+// Grouped solver using chunked solve strategy
+void solve_boundary_modes_grouped_chunked(std::vector<interfaceModes>& iMs, const Eigen::SparseMatrix<double>& K, size_t num_chunks = 8);
+
 }

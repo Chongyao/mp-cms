@@ -89,10 +89,32 @@ int main(int argc, char** argv) {
     spdlog::info("Grouped CheckSum: {:.10f}", total_norm_grouped);
     
     if (std::abs(total_norm_orig - total_norm_grouped) > 1e-6) {
-        spdlog::error("Checksum mismatch!");
+        spdlog::error("Checksum mismatch (grouped)!");
         return 1;
     }
-    spdlog::info("Speedup: {:.2f}x", elapsed_orig / elapsed_grouped);
+    spdlog::info("Speedup (Grouped): {:.2f}x", elapsed_orig / elapsed_grouped);
+
+    // 7. Benchmark Loop - Grouped + Chunked Solve
+    auto iMs_chunked = iMs; // Copy for chunked benchmark
+    zcy::TIMING::TIC("solve_boundary_modes_chunked");
+    
+    solve_boundary_modes_grouped_chunked(iMs_chunked, K, 8); // Use 8 chunks as determined optimal in test_batch_solve_perf
+    
+    double elapsed_chunked = zcy::TIMING::TOC("solve_boundary_modes_chunked");
+    
+    double total_norm_chunked = 0.0;
+    for(const auto& input : iMs_chunked) {
+        total_norm_chunked += input.bnd_field_.norm();
+    }
+
+    spdlog::info("Chunked Time: {} s", elapsed_chunked);
+    spdlog::info("Chunked CheckSum: {:.10f}", total_norm_chunked);
+    
+    if (std::abs(total_norm_orig - total_norm_chunked) > 1e-6) {
+        spdlog::error("Checksum mismatch (chunked)!");
+        return 1;
+    }
+    spdlog::info("Speedup (Chunked): {:.2f}x", elapsed_orig / elapsed_chunked);
 
     return 0;
 }
