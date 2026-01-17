@@ -1,6 +1,8 @@
 #ifndef VTK_H
 #define VTK_H
 #include <iomanip>
+#include <limits>
+#include <string>
 
 template <typename OS, typename FLOAT, typename INT>
 void elements2vtk(OS& os, const FLOAT* node, size_t node_num,
@@ -154,12 +156,6 @@ void hex2vtk(
         os << node[i * 3 + 0] << " " << node[i * 3 + 1] << " " << node[i * 3 + 2] << "\n";
 
     os << "CELLS " << hex_num << " " << hex_num * 9 << "\n";
-    // for(size_t i = 0; i < hex_num; ++i)
-    //   os << 8 << "  "
-    //      << hex[i*8+7] << " " << hex[i*8+5] << " "
-    //      << hex[i*8+4] << " " << hex[i*8+6] << " "
-    //      << hex[i*8+3] << " " << hex[i*8+1] << " "
-    //      << hex[i*8+0] << " " << hex[i*8+2] << "\n";
 
     for (size_t i = 0; i < hex_num; ++i) {
         os << 8 << " ";
@@ -203,7 +199,7 @@ void vtk_data_rgba(OS& os, Iterator first, INT size, const char* value_name,
 {
     int precision = std::numeric_limits<double>::digits10;
     os << std::scientific << std::setprecision(precision);
-    os << "COLOR_SCALARS " << value_name << " 4\n"; //\nLOOKUP_TABLE " << table_name << "\n";
+    os << "COLOR_SCALARS " << value_name << " 4\n";
     for (size_t i = 0; i < size; ++i) {
         for (size_t j = 0; j < 4; ++j, ++first) {
             if (j != 3)

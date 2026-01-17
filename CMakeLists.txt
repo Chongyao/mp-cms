@@ -48,6 +48,7 @@ target_link_libraries(mp_cms_lib PUBLIC
     OpenMP::OpenMP_CXX
     ${BLAS_LIBRARIES}
     ${LAPACK_LIBRARIES}
+    metis
 )
 target_include_directories(mp_cms_lib PUBLIC 
     src 
