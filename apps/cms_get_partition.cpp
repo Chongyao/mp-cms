@@ -4,8 +4,6 @@
 #include "get_optimal_bdbox.hpp"
 #include "mesh_topo.hpp"
 #include "unstructured_mesh_partition.hpp"
-#include "unstructured_mesh_partition_balanced.hpp"
-#include "unstructured_mesh_partition_balanced_normal.hpp"
 #include "read_mesh_with_origin_ids.hpp"
 #include "vtk.h"
 #include <Eigen/Core>
@@ -112,80 +110,7 @@ void process_mesh_partition(const std::string& out_path,
     std::vector<std::string> part_names;
     Eigen::MatrixXi part_field;
 
-    if (part_alg == "normal" || part_alg == "metis") {
-        std::tuple<std::vector<size_t>, std::vector<size_t>> partition_result;
-        if (part_alg == "normal") {
-            std::cout << "==================" << "Partition using " << part_alg << " algorithm" << " nx:" << nx << " ny:" << ny << " nz:" << nz << "================\n";
-            partition_result = zcy::unstructured_mesh_partition_element_single<nv, 3, 1>(rotated_verts, ele, nx, ny, nz, false, false, false);
-
-        } else { // metis
-            size_t num_partitions = nx * ny * nz;
-            std::cout << "==================" << "Partition using " << part_alg << " algorithm" << " np:" << num_partitions << "================\n";
-            partition_result = zcy::unstructured_mesh_partition_metis<nv, 3, 1>(rotated_verts, ele, num_partitions);
-        }
-        auto& [order, offset] = partition_result;
-        part_field = zcy::unstructured_mesh_partition_field<nv, 3>(rotated_verts, ele, order, offset);
-        zcy::cms_partition part(order, offset);
-        part_names.emplace_back(fmt::format("Partition_{}_{}_{}", nx, ny, nz));
-        partitions.push_back(part);
-    } else if (part_alg == "metis-pd") {
-        size_t num_partitions = nx * ny * nz;
-        std::cout << "==================" << "Partition using " << part_alg << " algorithm" << " np:" << num_partitions << "================\n";
-
-        // std::vector<zcy::cms_partition> partitions;
-
-        std::tuple<std::tuple<std::vector<size_t>, std::vector<size_t>>, std::tuple<std::vector<size_t>, std::vector<size_t>>> partitions_pd;
-        partitions_pd = zcy::unstructured_mesh_partition_metis_pd<nv, 3, 1>(rotated_verts, ele, num_partitions);
-        auto& [partition_p, partition_d] = partitions_pd;
-
-        auto& [order_p, offset_p] = partition_p;
-        auto& [order_d, offset_d] = partition_d;
-        partitions.emplace_back(partition_p);
-        part_names.emplace_back(fmt::format("Partition_{}_{}_{}_p", nx, ny, nz));
-        partitions.emplace_back(partition_d);
-        part_names.emplace_back(fmt::format("Partition_{}_{}_{}_d", nx, ny, nz));
-
-        part_field.resize(rotated_verts.cols(), 2); // at least primal and dual
-        part_field.col(0) = zcy::unstructured_mesh_partition_field<nv, 3>(rotated_verts, ele, order_p, offset_p);
-        part_field.col(1) = zcy::unstructured_mesh_partition_field<nv, 3>(rotated_verts, ele, order_d, offset_d);
-
-        if (use_cross) {
-            std::vector<int> dof_from_before_to_after(rotated_verts.cols(), -1);
-            for (int i = 0; i < dof_from_before_to_after.size(); i++) {
-                dof_from_before_to_after[i] = i;
-            }
-            size_t max_dofs = 0;
-            for (int i = 0; i < offset_p.size() - 1; i++) {
-                max_dofs = std::max(offset_p[i + 1] - offset_p[i], max_dofs);
-            }
-            for (int i = 0; i < offset_d.size() - 1; i++) {
-                max_dofs = std::max(offset_p[i + 1] - offset_p[i], max_dofs);
-            }
-            // if (!is_scalar) {
-            //     max_dofs /= 3;
-            // }
-            cout << "max_dofs: " << max_dofs << "\n";
-
-            vector<size_t> dummy;
-            auto cross_partitions = zcy::getOrderAndOffsetOfImpactZoneOverlap<nv, size_t>(
-                order_p, offset_p,
-                order_d, offset_d,
-                dummy, dof_from_before_to_after,
-                ele, max_dofs, rotated_verts.cols(), false, use_merge);
-
-            part_field.conservativeResize(rotated_verts.cols(), cross_partitions.size() + 2);
-
-            for (int c = 0; c < cross_partitions.size(); c++) {
-                vector<size_t> order_c = std::get<0>(cross_partitions[c]);
-                vector<size_t> offset_c = std::get<1>(cross_partitions[c]);
-                auto part_field_c = zcy::unstructured_mesh_partition_field<nv, 3>(rotated_verts, ele, order_c, offset_c);
-                partitions.emplace_back(order_c, offset_c);
-                part_names.emplace_back(fmt::format("Partition_{}_{}_{}_c{}", nx, ny, nz, c));
-                part_field.col(2 + c) = part_field_c;
-            }
-        }
-
-    } else if (part_alg == "normal-pd") {
+    if (part_alg == "normal-pd") {
         std::cout << "==================" << "Partition using " << part_alg << " algorithm" << " nx:" << nx << " ny:" << ny << " nz:" << nz << "================\n";
         std::tuple<std::vector<size_t>, std::vector<size_t>> partition_p, partition_d;
         partition_p = zcy::unstructured_mesh_partition_element_single<nv, 3, 1>(rotated_verts, ele, nx, ny, nz, false, false, false);
@@ -213,78 +138,8 @@ void process_mesh_partition(const std::string& out_path,
         part_field.col(0) = zcy::unstructured_mesh_partition_field<nv, 3>(rotated_verts, ele, order_p, offset_p);
         part_field.col(1) = zcy::unstructured_mesh_partition_field<nv, 3>(rotated_verts, ele, order_d, offset_d);
 
-    } else if (part_alg == "balanced-pd-a" || part_alg == "balanced-pd-c") {
-        size_t num_partitions = np > 0 ? np : nx * ny * nz;
-        std::cout << "==================" << "Partition using " << part_alg << " algorithm" << " np:" << num_partitions << "================\n";
-
-        Eigen::Vector3d min_coords = rotated_verts.rowwise().minCoeff();
-        Eigen::Vector3d max_coords = rotated_verts.rowwise().maxCoeff();
-        Eigen::Vector3d extent = max_coords - min_coords;
-        Eigen::Index longest_axis = 0;
-        extent.maxCoeff(&longest_axis);
-        int axis = static_cast<int>(longest_axis);
-
-        std::tuple<zcy::Partition, zcy::Partition> partitions_pd;
-        if (part_alg == "balanced-pd-a") {
-            partitions_pd = zcy::unstructured_mesh_partition_balanced_pd_a<nv, 3, 1>(rotated_verts, ele, num_partitions, axis);
-        } else {
-            partitions_pd = zcy::unstructured_mesh_partition_balanced_pd_c<nv, 3, 1>(rotated_verts, ele, num_partitions, axis);
-        }
-        auto& [partition_p, partition_d] = partitions_pd;
-
-        auto& [order_p, offset_p] = partition_p;
-        auto& [order_d, offset_d] = partition_d;
-        partitions.emplace_back(partition_p);
-        part_names.emplace_back(fmt::format("Partition_{}_{}_{}_{}_p", nx, ny, nz, part_alg));
-        partitions.emplace_back(partition_d);
-        part_names.emplace_back(fmt::format("Partition_{}_{}_{}_{}_d", nx, ny, nz, part_alg));
-
-        part_field.resize(rotated_verts.cols(), 2);
-        part_field.col(0) = zcy::unstructured_mesh_partition_field<nv, 3>(rotated_verts, ele, order_p, offset_p);
-        part_field.col(1) = zcy::unstructured_mesh_partition_field<nv, 3>(rotated_verts, ele, order_d, offset_d);
-
-    } else if (part_alg == "balanced-normal-pd") {
-        size_t num_partitions = np > 0 ? np : nx * ny * nz;
-        std::cout << "==================" << "Partition using " << part_alg << " algorithm" << " np:" << num_partitions << "================\n";
-
-        std::tuple<zcy::Partition, zcy::Partition> partitions_pd;
-        partitions_pd = zcy::unstructured_mesh_partition_balanced_normal_pd<nv, 3, 1>(rotated_verts, ele, num_partitions);
-
-        auto& [partition_p, partition_d] = partitions_pd;
-
-        auto& [order_p, offset_p] = partition_p;
-        auto& [order_d, offset_d] = partition_d;
-        partitions.emplace_back(partition_p);
-        part_names.emplace_back(fmt::format("Partition_{}_{}_{}_{}_p", nx, ny, nz, part_alg));
-        partitions.emplace_back(partition_d);
-        part_names.emplace_back(fmt::format("Partition_{}_{}_{}_{}_d", nx, ny, nz, part_alg));
-
-        part_field.resize(rotated_verts.cols(), 2);
-        part_field.col(0) = zcy::unstructured_mesh_partition_field<nv, 3>(rotated_verts, ele, order_p, offset_p);
-        part_field.col(1) = zcy::unstructured_mesh_partition_field<nv, 3>(rotated_verts, ele, order_d, offset_d);
-
-    } else if (part_alg == "balanced-normal-pd-reassign") {
-        size_t num_partitions = np > 0 ? np : nx * ny * nz;
-        std::cout << "==================" << "Partition using " << part_alg << " algorithm" << " np:" << num_partitions << "================\n";
-
-        std::tuple<zcy::Partition, zcy::Partition> partitions_pd;
-        partitions_pd = zcy::unstructured_mesh_partition_balanced_normal_pd_reassign<nv, 3, 1>(rotated_verts, ele, num_partitions);
-
-        auto& [partition_p, partition_d] = partitions_pd;
-
-        auto& [order_p, offset_p] = partition_p;
-        auto& [order_d, offset_d] = partition_d;
-        partitions.emplace_back(partition_p);
-        part_names.emplace_back(fmt::format("Partition_{}_{}_{}_{}_p", nx, ny, nz, part_alg));
-        partitions.emplace_back(partition_d);
-        part_names.emplace_back(fmt::format("Partition_{}_{}_{}_{}_d", nx, ny, nz, part_alg));
-
-        part_field.resize(rotated_verts.cols(), 2);
-        part_field.col(0) = zcy::unstructured_mesh_partition_field<nv, 3>(rotated_verts, ele, order_p, offset_p);
-        part_field.col(1) = zcy::unstructured_mesh_partition_field<nv, 3>(rotated_verts, ele, order_d, offset_d);
-
     } else {
-        throw std::runtime_error("Unsupported partition algorithm: " + part_alg);
+        throw std::runtime_error("Unsupported partition algorithm: " + part_alg + ". Only 'normal-pd' is supported.");
     }
     if (problem_type != "lap") {
         for (auto& p : partitions) {
@@ -302,7 +157,7 @@ void process_mesh_partition(const std::string& out_path,
 int main(int argc, char** argv)
 {
     po::options_description desc("Mesh Partitioning - Allowed options");
-    desc.add_options()("help,h", "produce help message")("use-merge", po::bool_switch()->default_value(false), "merge complement partition")("out-dir,o", po::value<std::string>()->required(), "set output directory")("vtk-dir", po::value<std::string>()->required(), "set input *.vtk path")("type,t", po::value<std::string>()->required(), "set element type: hex, tet, or tri")("part-alg,a", po::value<std::string>()->default_value("normal"), "set partition algorithm: normal, metis, metis-pd, normal-pd, balanced-pd-a, balanced-pd-c, balanced-normal-pd")("problem-type,p", po::value<std::string>()->default_value("elas"), "set problem type: elas or lap")("use-cross", po::bool_switch()->default_value(false), "use cross mode for metis-pd")("nx", po::value<size_t>()->default_value(1), "set the number of partition of x-axis.")("ny", po::value<size_t>()->default_value(1), "set the number of partition of y-axis.")("nz", po::value<size_t>()->default_value(1), "set the number of partition of z-axis.")("np", po::value<size_t>()->default_value(0), "auto select the partition axis (always select the longest-axis of bounding box)")("disable-rotate,d", po::bool_switch()->default_value(false), "rotate model");
+    desc.add_options()("help,h", "produce help message")("use-merge", po::bool_switch()->default_value(false), "merge complement partition")("out-dir,o", po::value<std::string>()->required(), "set output directory")("vtk-dir", po::value<std::string>()->required(), "set input *.vtk path")("type,t", po::value<std::string>()->required(), "set element type: hex, tet, or tri")("part-alg,a", po::value<std::string>()->default_value("normal-pd"), "set partition algorithm: normal-pd")("problem-type,p", po::value<std::string>()->default_value("elas"), "set problem type: elas or lap")("use-cross", po::bool_switch()->default_value(false), "use cross mode for metis-pd")("nx", po::value<size_t>()->default_value(1), "set the number of partition of x-axis.")("ny", po::value<size_t>()->default_value(1), "set the number of partition of y-axis.")("nz", po::value<size_t>()->default_value(1), "set the number of partition of z-axis.")("np", po::value<size_t>()->default_value(0), "auto select the partition axis (always select the longest-axis of bounding box)")("disable-rotate,d", po::bool_switch()->default_value(false), "rotate model");
 
     po::variables_map vm;
     try {
@@ -333,8 +188,8 @@ int main(int argc, char** argv)
     if (type != "hex" && type != "tet" && type != "tri") {
         throw std::runtime_error("only support hex, tet or tri.");
     }
-    if (part_alg != "normal" && part_alg != "metis" && part_alg != "metis-pd" && part_alg != "normal-pd" && part_alg != "balanced-pd-a" && part_alg != "balanced-pd-c" && part_alg != "balanced-normal-pd" && part_alg != "balanced-normal-pd-reassign") {
-        throw std::runtime_error("only support normal, metis, metis-pd, normal-pd, balanced-pd-a, balanced-pd-c, balanced-normal-pd, balanced-normal-pd-reassign.");
+    if (part_alg != "normal-pd") {
+        throw std::runtime_error("only support normal-pd.");
     }
     if (problem_type != "elas" && problem_type != "lap") {
         throw std::runtime_error("only support elas or lap.");
@@ -345,9 +200,6 @@ int main(int argc, char** argv)
     std::cout << "Problem type: " << problem_type << "\n";
     std::cout << "Partition dimensions: nx=" << nx << ", ny=" << ny << ", nz=" << nz << "\n";
     std::cout << "Partition algorithm: " << part_alg << "\n";
-    if (part_alg == "metis-pd") {
-        std::cout << "Use cross mode: " << (use_cross ? "yes" : "no") << "\n";
-    }
     std::cout << "Output directory: " << out_path << "\n\n";
 
     if (type == "hex") {
