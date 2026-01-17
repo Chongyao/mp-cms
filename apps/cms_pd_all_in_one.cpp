@@ -420,10 +420,7 @@ int main(int argc, char** argv)
     // SE free modes
     zcy::TIMING::TIC("compute_interface_modes", true);
     auto iMs = generate_interface_modes_input(std::vector<cms_partition> { primal_part, dual_part }, interior_modes);
-#pragma omp parallel for
-    for (auto& input : iMs) {
-        input.bnd_field_ = solve_boundary_modes(input.inner_ids_, input.boundary_ids_, K, input.bnd_field_);
-    }
+    solve_boundary_modes_grouped(iMs, K);
     auto interface_modes = couple_interface_mdoes(iMs);
     zcy::TIMING::TOC("compute_interface_modes", true);
     write_all_interface_modes(args.interface_modes_dir, iMs);

@@ -67,7 +67,7 @@ foreach(APP_SRC ${APP_SRCS})
 endforeach()
 
 # --- Tests ---
-if(EXISTS "${PROJECT_SOURCE_DIR}/tests/test_stks_benchmark.cpp")
-    add_executable(test_stks_benchmark tests/test_stks_benchmark.cpp)
-    target_link_libraries(test_stks_benchmark mp_cms_lib)
+if(EXISTS "${PROJECT_SOURCE_DIR}/tests/test_interface_modes_perf.cpp")
+    add_executable(test_interface_modes_perf tests/test_interface_modes_perf.cpp)
+    target_link_libraries(test_interface_modes_perf mp_cms_lib)
 endif()

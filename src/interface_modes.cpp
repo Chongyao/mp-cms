@@ -10,7 +10,9 @@
 #include <omp.h>
 #include <set>
 #include <vector>
+#include <map>
 #include <fmt/format.h>
+#include <spdlog/spdlog.h>
 
 namespace zcy {
 
@@ -191,6 +193,77 @@ std::vector<Modes> couple_interface_mdoes(const std::vector<interfaceModes>& dec
         coupled_modes.push_back(cm);
     }
     return coupled_modes;
+}
+
+void solve_boundary_modes_grouped(std::vector<interfaceModes>& iMs, const Eigen::SparseMatrix<double>& K)
+{
+    // Group by (response_partition_id, response_substructure_id)
+    std::map<std::pair<size_t, size_t>, std::vector<size_t>> groups;
+    for (size_t i = 0; i < iMs.size(); ++i) {
+        groups[{ iMs[i].response_partition_id, iMs[i].response_substructure_id }].push_back(i);
+    }
+
+    std::vector<std::pair<std::pair<size_t, size_t>, std::vector<size_t>>> group_vec(groups.begin(), groups.end());
+
+#pragma omp parallel for schedule(dynamic)
+    for (size_t g = 0; g < group_vec.size(); ++g) {
+        const auto& indices = group_vec[g].second;
+        if (indices.empty())
+            continue;
+
+        const auto& first = iMs[indices[0]];
+        const auto& inner = first.inner_ids_;
+
+        auto K_ii = Eigen::indexingSparseMatrix<Eigen::ColMajor, 1>(K, inner);
+        Eigen::CholmodSupernodalLLT<Eigen::SparseMatrix<double>> chol(K_ii);
+
+        if (chol.info() != Eigen::Success) {
+            spdlog::error("Factorization failed for response sub {} part {}", first.response_substructure_id, first.response_partition_id);
+            continue;
+        }
+
+        // Optimization 2: Batch Solve
+        // 1. Pre-calculate total columns and prepare RHS blocks
+        size_t total_cols = 0;
+        std::vector<Eigen::MatrixXd> rhs_blocks;
+        rhs_blocks.reserve(indices.size());
+
+        for (size_t idx : indices) {
+            const auto& input = iMs[idx];
+            auto Kib = extractSparseBlock<Eigen::ColMajor>(K, inner, input.boundary_ids_);
+            rhs_blocks.push_back(-Kib * input.bnd_field_);
+            total_cols += rhs_blocks.back().cols();
+        }
+
+        // 2. Assemble giant RHS matrix
+        Eigen::MatrixXd All_RHS(inner.size(), total_cols);
+        size_t col_offset = 0;
+        for (const auto& block : rhs_blocks) {
+            All_RHS.middleCols(col_offset, block.cols()) = block;
+            col_offset += block.cols();
+        }
+
+        // 3. Batch Solve
+        Eigen::MatrixXd All_Xi = chol.solve(All_RHS);
+        // Or use solve_rhs_chunked if available/better
+        // Eigen::MatrixXd All_Xi = solve_rhs_chunked(chol, All_RHS, omp_get_max_threads());
+
+        // 4. Distribute results
+        col_offset = 0;
+        for (size_t idx : indices) {
+            auto& input = iMs[idx];
+            size_t ncols = input.bnd_field_.cols();
+            
+            Eigen::MatrixXd xi = All_Xi.middleCols(col_offset, ncols);
+            col_offset += ncols;
+
+            Eigen::MatrixXd modes(inner.size() + input.boundary_ids_.size(), ncols);
+            modes.topRows(inner.size()) = xi;
+            modes.bottomRows(input.boundary_ids_.size()) = input.bnd_field_;
+
+            input.bnd_field_ = std::move(modes);
+        }
+    }
 }
 
 } // namespace zcy

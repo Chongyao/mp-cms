@@ -40,4 +40,7 @@ std::vector<interfaceModes> generate_interface_modes_input(const std::vector<cms
 // coupled interface modes
 std::vector<Modes> couple_interface_mdoes(const std::vector<interfaceModes>& decoupled_modes, const std::optional<std::vector<size_t>>& excitation_partitions = std::nullopt);
 
+// Grouped solver to reuse factorization
+void solve_boundary_modes_grouped(std::vector<interfaceModes>& iMs, const Eigen::SparseMatrix<double>& K);
+
 }
