@@ -1,4 +1,4 @@
-#include "fem_mesh_io.hpp"
+#include "read_mesh_with_origin_ids.hpp"
 #include "save_spm.hpp"
 #include "laplace_3d.h"
 #include "linear_elasticity_tet.hpp"
@@ -24,12 +24,10 @@ void process_mesh_matrix(const std::string& out_path,
     Eigen::Matrix<double, 3, Eigen::Dynamic> verts;
     Eigen::Matrix<size_t, nv, Eigen::Dynamic> ele;
 
-    if constexpr (nv == 8) {
-        zcy::read_hex_mesh_from_vtk(verts, ele, vtk_path);
-    } else if constexpr (nv == 4) {
-        zcy::read_tet_mesh_from_vtk(verts, ele, vtk_path);
-    } else if constexpr (nv == 3) {
-        zcy::read_tri_mesh_from_vtk(verts, ele, vtk_path);
+    Eigen::Matrix<int, nv, Eigen::Dynamic> ele_int;
+    if constexpr (nv == 8 || nv == 4 || nv == 3) {
+        mesh_read_from_vtk<nv>(vtk_path.c_str(), verts, ele_int);
+        ele = ele_int.template cast<size_t>();
     } else {
         throw std::runtime_error("Unsupported element type with " + std::to_string(nv) + " vertices.");
     }

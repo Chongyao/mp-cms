@@ -51,55 +51,12 @@ private:
     Eigen::MatrixXd Phi_bd_;
     Eigen::MatrixXd LTinvib_;
 };
-// int component_mode_synthesis(
 
-//     const Eigen::SparseMatrix<double>& K, const Eigen::SparseMatrix<double>& M,
-//     const cms_partition& part,
-//     size_t num_eig_inner, int num_eig_bd,
-//     size_t num_eig_target,
-//     Eigen::VectorXd& cms_vals, Eigen::MatrixXd& cms_vecs);
-
-Eigen::SparseMatrix<double>
-component_mode_synthesis_subspace(
-    const Eigen::SparseMatrix<double>& K, const Eigen::SparseMatrix<double>& M,
-    const cms_partition& part,
-    size_t num_eig_inner, int num_eig_bd);
-
-int solve_eig_by_subspace(
-    const Eigen::SparseMatrix<double>& K, const Eigen::SparseMatrix<double>& M,
-    const Eigen::SparseMatrix<double>& T,
-    size_t num_eig_target,
-    Eigen::VectorXd& cms_vals, Eigen::MatrixXd& cms_vecs,
-    double threshold,
-    double shift = 0);
-
-int solve_eig_by_subspace(
-    const Eigen::SparseMatrix<double>& K, const Eigen::SparseMatrix<double>& M,
-    const Eigen::MatrixXd& T,
-    size_t num_eig_target,
-    Eigen::VectorXd& cms_vals, Eigen::MatrixXd& cms_vecs,
-    double threshold,
-    double shift = 0, bool isOrth = true);
-
-int solve_eig_for_single_part(
-    const Eigen::SparseMatrix<double>& K, const Eigen::SparseMatrix<double>& M,
-    cms_modes& cm, size_t num_eig_target,
-    Eigen::VectorXd& cms_vals, Eigen::MatrixXd& cms_vecs,
-    double threshold, double shift);
-
-// Assyme ids in blk are sorted
 std::tuple<Eigen::SparseMatrix<double>, Eigen::SparseMatrix<double>> computeReduceMatrixByBlockMatrix(
     Eigen::SparseMatrix<double>& K,
     Eigen::SparseMatrix<double>& M,
     std::vector<cms_partition>& partitions,
     std::vector<cms_res>& results);
-
-// Assyme ids in blk are sorted
-// std::vector<Eigen::Triplet<double>> computeOffDiagonalBlocksMultiPartition(
-//     cms_partition partitionA,
-//     cms_res resultA,
-//     cms_partition partitionB,
-//     cms_res resultB);
 
 std::tuple<std::vector<Eigen::Triplet<double>>, std::vector<Eigen::Triplet<double>>>
 computeOffDiagonalBlocksMultiPartition(
@@ -115,29 +72,4 @@ std::tuple<Eigen::SparseMatrix<double>, Eigen::SparseMatrix<double>> computeRedu
     std::vector<cms_partition>& partitions,
     std::vector<cms_res>& results);
 
-int solve_eig_by_subspace_filter_zero(const Eigen::SparseMatrix<double>& K, const Eigen::SparseMatrix<double>& M,
-    const Eigen::MatrixXd& T,
-    size_t num_eig_target,
-    Eigen::VectorXd& cms_vals, Eigen::MatrixXd& cms_vecs,
-    double threshold, double shift);
-
-int solve_eig_by_subspace_compensate_nullspace(const Eigen::SparseMatrix<double>& K, const Eigen::SparseMatrix<double>& M,
-    const Eigen::MatrixXd& T,
-    size_t num_eig_target,
-    Eigen::VectorXd& cms_vals, Eigen::MatrixXd& cms_vecs,
-    double threshold, double shift);
-
-Eigen::SparseMatrix<double> combine_subspace(const Eigen::SparseMatrix<double>& S0, const Eigen::SparseMatrix<double>& S1);
-Eigen::SparseMatrix<double> Gram_Schmidt_orthogonalization_zcy(const Eigen::SparseMatrix<double>& A);
-Eigen::MatrixXd Gram_Schmidt_orthogonalization(const Eigen::MatrixXd& A);
-Eigen::SparseMatrix<double> Gram_Schmidt_orthogonalization(const Eigen::SparseMatrix<double>& A);
-
-Eigen::MatrixXd Gram_Schmidt_orthogonalization_2(const Eigen::SparseMatrix<double>& A);
-
-Eigen::MatrixXd LapackOrth(Eigen::MatrixXd& A);
-std::tuple<Eigen::MatrixXd, Eigen::MatrixXd> computeReduceMatrixByDirectProduct(
-    Eigen::SparseMatrix<double>& K,
-    Eigen::SparseMatrix<double>& M,
-    std::vector<cms_partition>& partitions,
-    std::vector<cms_res>& results);
 }

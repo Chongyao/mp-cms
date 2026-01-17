@@ -123,22 +123,6 @@ Eigen::MatrixXd solve_boundary_modes(const std::vector<size_t>& inner, const std
     return modes;
 }
 
-Eigen::MatrixXd solve_boundary_modes_dynamic_expansion(const std::vector<size_t>& inner, const std::vector<size_t>& boundary, const Eigen::SparseMatrix<double>& K, const Eigen::SparseMatrix<double>& M, const Eigen::MatrixXd& bnd_field, const Eigen::VectorXd& eigen_values)
-{
-    auto Kii = Eigen::indexingSparseMatrix<Eigen::ColMajor, 1>(K, inner);
-    auto Kib = extractSparseBlock<Eigen::ColMajor>(K, inner, boundary);
-    auto Mii = Eigen::indexingSparseMatrix<Eigen::ColMajor, 1>(M, inner);
-    auto Mib = extractSparseBlock<Eigen::ColMajor>(M, inner, boundary);
-    Eigen::MatrixXd modes(inner.size(), bnd_field.cols());
-#pragma omp parallel for
-    for (size_t i = 0; i < bnd_field.cols(); ++i) {
-        Eigen::MatrixXd rhs = -(Kib - eigen_values(i) * Mib) * bnd_field.col(i);
-        Eigen::CholmodSimplicialLDLT<Eigen::SparseMatrix<double>> ldlt(Kii - eigen_values(i) * Mii);
-        modes.col(i) = ldlt.solve(rhs);
-    }
-    return modes;
-}
-
 std::vector<Modes> couple_interface_mdoes(const std::vector<interfaceModes>& decoupled_modes, const std::optional<std::vector<size_t>>& excitation_partitions)
 {
     std::vector<Modes> coupled_modes;
@@ -207,65 +191,6 @@ std::vector<Modes> couple_interface_mdoes(const std::vector<interfaceModes>& dec
         coupled_modes.push_back(cm);
     }
     return coupled_modes;
-}
-
-Eigen::SparseMatrix<double> assemble_modes(const std::vector<Modes>& ms, size_t num_dof)
-{
-    Eigen::SparseMatrix<double> S;
-    {
-        size_t total_cols = 0;
-        size_t total_nnz = 0;
-        for (const auto& m : ms) {
-            total_cols += m.modes.cols();
-            total_nnz += m.modes.size();
-        }
-        S.resize(num_dof, total_cols);
-        std::vector<Eigen::Triplet<double>> trips;
-        trips.reserve(total_nnz);
-        size_t col_offset = 0;
-        for (const auto& m : ms) {
-            for (size_t c = 0; c < m.modes.cols(); ++c) {
-                for (size_t r = 0; r < m.modes.rows(); ++r) {
-                    size_t id = m.ids[r];
-                    trips.emplace_back(id, col_offset + c, m.modes(r, c));
-                }
-            }
-            col_offset += m.modes.cols();
-        }
-        S.setFromTriplets(trips.begin(), trips.end());
-        S.makeCompressed();
-    }
-    return S;
-}
-
-std::vector<Modes> gen_coupled_interface_Modes(std::vector<cms_partition>& partitions, std::vector<std::vector<Eigen::MatrixXd>>& modes, const Eigen::SparseMatrix<double>& K, const std::optional<std::vector<size_t>>& excitation_partitions)
-{
-    auto iMs = generate_interface_modes_input(partitions, modes);
-#pragma omp parallel for
-    for (auto& input : iMs) {
-        input.bnd_field_ = solve_boundary_modes(input.inner_ids_, input.boundary_ids_, K, input.bnd_field_);
-    }
-    return couple_interface_mdoes(iMs, excitation_partitions);
-}
-
-void add_modes(std::vector<cms_partition>& partitions, std::vector<cms_res>& results, const std::vector<Modes>& ms, size_t ndof)
-{
-    for (const auto& m : ms) {
-
-        std::vector<size_t> order = m.ids, offset { 0, m.ids.size(), ndof };
-        {
-            std::vector<size_t> all(ndof, 0);
-            std::iota(all.begin(), all.end(), 0);
-            std::set_difference(all.begin(), all.end(), m.ids.begin(), m.ids.end(), std::back_inserter(order));
-        }
-
-        partitions.emplace_back(order, offset);
-
-        cms_res new_res;
-        new_res.phi.push_back(m.modes);
-        new_res.evalue.emplace_back(Eigen::VectorXd::Constant(m.modes.cols(), -1));
-        results.push_back(new_res);
-    }
 }
 
 } // namespace zcy

@@ -11,7 +11,7 @@
  */
 
 #include "save_spm.hpp"
-#include "fem_mesh_io.hpp"
+#include "read_mesh_with_origin_ids.hpp"
 #include "vtk.h"
 #include <Eigen/Core>
 #include <Eigen/Sparse>
@@ -107,13 +107,13 @@ void read_mesh_vertices(
     const std::string& vtk_path,
     Eigen::Matrix<double, 3, Eigen::Dynamic>& verts
 ) {
-    Eigen::Matrix<size_t, nv, Eigen::Dynamic> ele;
+    Eigen::Matrix<int, nv, Eigen::Dynamic> ele;
     if constexpr (nv == 8) {
-        zcy::read_hex_mesh_from_vtk(verts, ele, vtk_path);
+        mesh_read_from_vtk<8>(vtk_path.c_str(), verts, ele);
     } else if constexpr (nv == 4) {
-        zcy::read_tet_mesh_from_vtk(verts, ele, vtk_path);
+        mesh_read_from_vtk<4>(vtk_path.c_str(), verts, ele);
     } else if constexpr (nv == 3) {
-        zcy::read_tri_mesh_from_vtk(verts, ele, vtk_path);
+        mesh_read_from_vtk<3>(vtk_path.c_str(), verts, ele);
     }
 }
 

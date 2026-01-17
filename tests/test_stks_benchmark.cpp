@@ -1,8 +1,8 @@
-#include "eigen_solver/STKS_local_update.hpp"
-#include "eigen_solver/cms_io.hpp"
-#include "eigen_solver/interface_modes.hpp"
-#include "io/save_spm.hpp"
-#include "tools/timer.hpp"
+#include "STKS_local_update.hpp"
+#include "cms_io.hpp"
+#include "interface_modes.hpp"
+#include "save_spm.hpp"
+#include "timer.hpp"
 #include <spdlog/spdlog.h>
 #include <iostream>
 #include <filesystem>

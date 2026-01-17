@@ -1,4 +1,3 @@
-#include "Eigen/src/Core/util/Constants.h"
 #include <Eigen/Dense>
 #include <fstream>
 #include <iostream>
@@ -20,7 +19,7 @@ using VectorXi = Eigen::VectorXi;
  * @param point_ids (可选) 输出: 点数据向量，如果不需要传 nullptr
  * @return int 0 表示成功，非 0 表示出错行号
  */
-template <size_t num_vert, size_t dim = 3>
+template <int num_vert, int dim = 3>
 int mesh_read_from_vtk(const char* filename, Eigen::Matrix<double, dim, Eigen::Dynamic>& nods, Eigen::Matrix<int, num_vert, Eigen::Dynamic>& cells, VectorXi* point_ids = nullptr)
 {
     std::ifstream ifs(filename);
