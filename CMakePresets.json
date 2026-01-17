@@ -1,0 +1,38 @@
+{
+    "version": 3,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 16,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "_export_compile_commands",
+            "hidden": true,
+            "generator": "Ninja",
+            "cacheVariables": {
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "CMAKE_POLICY_VERSION_MINIMUM": "3.5",
+                "CPM_SOURCE_CACHE": "~/cpm_source_cache"
+            }
+        },
+        {
+            "name": "release-clang",
+            "inherits": "_export_compile_commands",
+            "displayName": "Ninja Release clang",
+            "binaryDir": "${sourceDir}/build-release-clang",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "release-clang",
+            "configurePreset": "release-clang"
+        }
+    ],
+    "testPresets": []
+}

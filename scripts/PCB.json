@@ -1,0 +1,21 @@
+{
+    "paths": {
+        "bin_dir": "build-release-clang",
+        "data_root": "data/PCB"
+    },
+    "model": {
+        "name": "PCB",
+        "problem": "lap",
+        "element": "tri"
+    },
+    "solver": {
+        "np": 4,
+        "nep": 30,
+        "neig": 20,
+        "shift": -1e-4
+    },
+    "partition": {
+        "algo": "normal-pd",
+        "rotate": false
+    }
+}

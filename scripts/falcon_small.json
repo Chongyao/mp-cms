@@ -1,7 +1,7 @@
 {
     "paths": {
-        "bin_dir": "../build",
-        "data_root": "../data/falcon9_simp_small"
+        "bin_dir": "build-release-clang",
+        "data_root": "data/falcon9_simp_small"
     },
     "model": {
         "name": "falcon9_simp",

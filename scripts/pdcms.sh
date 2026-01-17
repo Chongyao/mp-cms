@@ -140,16 +140,15 @@ mat_path="${data_path}/${prb}_${type}"
 mkdir -p "${mat_path}"
 
 echo "[Step 1/3] Generating Matrix Pencil..."
-echo "Skipping matrix generation"
-# if [ -f "${mat_path}/K_ele.csc" ]; then
-#     echo "  Matrix files exist. Skipping generation."
-# else
-#     "${bin_path}/cms_generate_matrix_pencil" \
-#         --out-dir "${mat_path}" \
-#         --vtk-dir "${model_path}" \
-#         -p "${prb}" \
-#         -t "${ele}"
-# fi
+if [ -f "${mat_path}/K_ele.csc" ]; then
+    echo "  Matrix files exist. Skipping generation."
+else
+    "${bin_path}/cms_generate_matrix_pencil" \
+        --out-dir "${mat_path}" \
+        --vtk-dir "${model_path}" \
+        -p "${prb}" \
+        -t "${ele}"
+fi
 
 # Apply boundary conditions if enabled
 if [ "$bc_enabled" == "true" ]; then
@@ -173,19 +172,18 @@ partition_dir="${data_path}/${type}_partition"
 mkdir -p "${partition_dir}"
 
 echo "[Step 2/3] Partitioning Mesh..."
-echo "Skipping partitioning (Using pre-computed partitions)"
-# if [ -f "${partition_dir}/Partition_${np}_${np}_1_p.partition" ] || [ -n "$(ls -A ${partition_dir}/*.partition 2>/dev/null)" ]; then
-#     echo "  Partition files exist. Skipping partitioning."
-# else
-#     "${bin_path}/cms_get_partition" \
-#         --vtk-dir "${model_path}" \
-#         -o "${partition_dir}" \
-#         -p "${prb}" \
-#         --np "$np" \
-#         -t "${ele}" \
-#         -a "${part_algo}" \
-#         $disable_rotate_flag
-# fi
+if [ -f "${partition_dir}/Partition_${np}_${np}_1_p.partition" ] || [ -n "$(ls -A ${partition_dir}/*.partition 2>/dev/null)" ]; then
+    echo "  Partition files exist. Skipping partitioning."
+else
+    "${bin_path}/cms_get_partition" \
+        --vtk-dir "${model_path}" \
+        -o "${partition_dir}" \
+        -p "${prb}" \
+        --np "$np" \
+        -t "${ele}" \
+        -a "${part_algo}" \
+        $disable_rotate_flag
+fi
 
 # Auto-detect the generated partition files matching np parameter
 # File naming: Partition_{nx}_{ny}_{nz}_{p|d}.partition or Partition_{nx}_{ny}_{nz}_{algo}_{p|d}.partition
