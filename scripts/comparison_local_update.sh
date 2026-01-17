@@ -94,17 +94,7 @@ get_time() {
 get_eigs() {
     local log="$1"
     if [ -f "$log" ]; then
-        # This is a bit hacky, assumes standard output format
-        # Takes the line after "Eigenvalues:" or the last line of numbers
-        # Adjust based on actual log format
-        if grep -q "Eigenvalues:" "$log"; then
-             grep -A 1 "Eigenvalues:" "$log" | tail -n 1 | awk '{for(i=1;i<=5;i++) printf "%.4e ", $i}'
-        elif grep -q "Writing eigenvectors" "$log"; then
-             # Usually lines before "Writing eigenvectors" contains eigenvalues in pdcms
-             grep -B 2 "Writing eigenvectors" "$log" | head -n 1 | awk '{for(i=1;i<=5;i++) printf "%.4e ", $i}'
-        else
-             echo "Parse Error"
-        fi
+        grep -E "^[[:space:]]*[0-9]" "$log" | tail -n 1 | awk '{for(i=1;i<=5;i++) printf "%.4e ", $i}'
     else
         echo "N/A"
     fi
