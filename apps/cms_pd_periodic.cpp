@@ -25,6 +25,7 @@
 #include <unordered_map>
 #include <numeric>
 #include <cmath>
+#include <Eigen/Dense>
 #include <Eigen/Geometry>
 
 using namespace zcy;
@@ -60,6 +61,41 @@ std::tuple<Eigen::Matrix<double, 3, Eigen::Dynamic>, Eigen::Matrix<size_t, Eigen
         spdlog::error("Unsupported cell type: {}", cell_type_2_str(cell_type));
         throw std::runtime_error("Unsupported cell type");
     }
+}
+
+std::tuple<Eigen::Matrix3d, Eigen::Vector3d> compute_rigid_transform(
+    const std::vector<Eigen::Vector3d>& p_from, 
+    const std::vector<Eigen::Vector3d>& p_to)
+{
+    size_t n = p_from.size();
+    if (n < 3) return {Eigen::Matrix3d::Identity(), Eigen::Vector3d::Zero()};
+    
+    Eigen::Vector3d c_from = Eigen::Vector3d::Zero();
+    Eigen::Vector3d c_to = Eigen::Vector3d::Zero();
+    
+    for(size_t i=0; i<n; ++i) {
+        c_from += p_from[i];
+        c_to += p_to[i];
+    }
+    c_from /= n;
+    c_to /= n;
+    
+    Eigen::Matrix3d H = Eigen::Matrix3d::Zero();
+    for(size_t i=0; i<n; ++i) {
+        H += (p_from[i] - c_from) * (p_to[i] - c_to).transpose();
+    }
+    
+    Eigen::JacobiSVD<Eigen::Matrix3d> svd(H, Eigen::ComputeFullU | Eigen::ComputeFullV);
+    Eigen::Matrix3d R = svd.matrixV() * svd.matrixU().transpose();
+    
+    if (R.determinant() < 0) {
+        Eigen::Matrix3d V = svd.matrixV();
+        V.col(2) *= -1;
+        R = V * svd.matrixU().transpose();
+    }
+    
+    Eigen::Vector3d T = c_to - R * c_from;
+    return {R, T};
 }
 
 void compute_interior_modes(
@@ -116,8 +152,11 @@ void compute_interior_modes(
             m.modes.resize(substructure.size(), rep_modes.modes.cols());
             m.modes.setZero();
             
-            Eigen::Matrix3d R = Eigen::Matrix3d::Identity();
-            bool R_found = false;
+            std::vector<Eigen::Vector3d> p_rep, p_sub;
+            std::vector<std::pair<size_t, size_t>> matches;
+            p_rep.reserve(substructure.size()/3);
+            p_sub.reserve(substructure.size()/3);
+            matches.reserve(substructure.size()/3);
             
             for(size_t i=0; i<substructure.size(); i+=3) {
                 size_t node_global = substructure[i] / 3;
@@ -126,32 +165,30 @@ void compute_interior_modes(
                 auto it = rep_cell_dof_to_local_idx.find(cid);
                 if(it != rep_cell_dof_to_local_idx.end()) {
                     size_t rep_local_idx = it->second;
+                    size_t rep_global_node = rep_modes.ids[rep_local_idx] / 3;
                     
-                    if (!R_found) {
-                        size_t rep_global_node = rep_modes.ids[rep_local_idx] / 3;
-                        Eigen::Vector3d p_rep = nodes.col(rep_global_node);
-                        
-                        if (p_rep.head<2>().squaredNorm() > 1e-10) {
-                            Eigen::Vector3d p_sub = nodes.col(node_global);
-                            double th_rep = std::atan2(p_rep.y(), p_rep.x());
-                            double th_sub = std::atan2(p_sub.y(), p_sub.x());
-                            double dth = th_sub - th_rep;
-                            R = Eigen::AngleAxisd(dth, Eigen::Vector3d::UnitZ()).toRotationMatrix();
-                            R_found = true;
-                        }
-                    }
+                    p_rep.push_back(nodes.col(rep_global_node));
+                    p_sub.push_back(nodes.col(node_global));
+                    matches.push_back({i, rep_local_idx});
+                }
+            }
+            
+            auto [R, T] = compute_rigid_transform(p_rep, p_sub);
+            
+            for(const auto& match : matches) {
+                size_t i = match.first;
+                size_t rep_local_idx = match.second;
+                
+                for(int k=0; k<rep_modes.modes.cols(); ++k) {
+                    Eigen::Vector3d u_rep;
+                    u_rep(0) = rep_modes.modes(rep_local_idx+0, k);
+                    u_rep(1) = rep_modes.modes(rep_local_idx+1, k);
+                    u_rep(2) = rep_modes.modes(rep_local_idx+2, k);
                     
-                    for(int k=0; k<rep_modes.modes.cols(); ++k) {
-                        Eigen::Vector3d u_rep;
-                        u_rep(0) = rep_modes.modes(rep_local_idx+0, k);
-                        u_rep(1) = rep_modes.modes(rep_local_idx+1, k);
-                        u_rep(2) = rep_modes.modes(rep_local_idx+2, k);
-                        
-                        Eigen::Vector3d u_sub = R * u_rep;
-                        m.modes(i+0, k) = u_sub(0);
-                        m.modes(i+1, k) = u_sub(1);
-                        m.modes(i+2, k) = u_sub(2);
-                    }
+                    Eigen::Vector3d u_sub = R * u_rep;
+                    m.modes(i+0, k) = u_sub(0);
+                    m.modes(i+1, k) = u_sub(1);
+                    m.modes(i+2, k) = u_sub(2);
                 }
             }
             
@@ -280,7 +317,7 @@ int main(int argc, char** argv)
         parallel_sub_eig = (std::string(env) == "1");
     }
 
-    compute_interior_modes(primal_part, eigen_opts, K, M, interior_modes, nodes, fields["CellDofId"], parallel_sub_eig, true);
+    compute_interior_modes(primal_part, eigen_opts, K, M, interior_modes, nodes, fields["CellDofId"], parallel_sub_eig, false);
     compute_interior_modes(dual_part, eigen_opts, K, M, interior_modes, nodes, fields["CellDofId"], parallel_sub_eig, false);
     zcy::TIMING::TOC("compute_interior_modes", true);
 
