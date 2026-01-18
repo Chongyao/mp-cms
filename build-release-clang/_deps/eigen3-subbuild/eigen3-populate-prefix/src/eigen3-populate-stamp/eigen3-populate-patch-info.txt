@@ -1,0 +1,6 @@
+# This is a generated file and its contents are an internal implementation detail.
+# The update step will be re-executed if anything in this file changes.
+# No other meaning or use of this file is supported.
+
+command=git;restore;.;&&;git;apply;/home/zcy/workspace/projects/mp-cms-period/cmake/eigen3_skip_build_demo.patch
+work_dir=/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3

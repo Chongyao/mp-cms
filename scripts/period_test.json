@@ -1,0 +1,26 @@
+{
+    "paths": {
+        "bin_dir": "build-release-clang",
+        "data_root": "data/period_test"
+    },
+    "model": {
+        "name": "P_4x1x1",
+        "problem": "elas",
+        "element": "tet"
+    },
+    "solver": {
+        "np": 4,
+        "neig": 20,
+        "nep": 10,
+        "shift": -0.01,
+        "mu": 1e-6,
+        "sigma": 1e-8
+    },
+    "partition": {
+        "algo": "normal-pd",
+        "rotate": false
+    },
+    "output": {
+        "write_substructure_modes": true
+    }
+}

@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/CMakeFiles/spectra-populate"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/CMakeFiles/spectra-populate.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/CMakeFiles/spectra-populate-complete.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-build.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-configure.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-download.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-install.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-mkdir.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-patch.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-test.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"spectra-populate"
+		],
+		"name" : "spectra-populate"
+	}
+}

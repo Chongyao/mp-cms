@@ -1,0 +1,6 @@
+# This is a generated file and its contents are an internal implementation detail.
+# The update step will be re-executed if anything in this file changes.
+# No other meaning or use of this file is supported.
+
+command=git;restore;.;&&;git;apply;/home/zcy/workspace/projects/mp-cms-period/cmake/spectra_fix_eigen.patch
+work_dir=/home/zcy/cpm_source_cache/Release-Clang/spectra/35114f793c085d2dee470fd694710c4adead523e/spectra

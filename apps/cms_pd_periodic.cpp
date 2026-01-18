@@ -185,14 +185,14 @@ public:
 };
 
 void compute_interior_modes(
-    const cms_partition& part, 
-    const arg_eigen_solver_options& eigen_opts, 
-    const Eigen::SparseMatrix<double>& K, 
-    const Eigen::SparseMatrix<double>& M, 
-    std::vector<Modes>& modes, 
+    const cms_partition& part,
+    const arg_eigen_solver_options& eigen_opts,
+    const Eigen::SparseMatrix<double>& K,
+    const Eigen::SparseMatrix<double>& M,
+    std::vector<Modes>& modes,
     const Eigen::Matrix<double, 3, Eigen::Dynamic>& nodes,
-    const Eigen::VectorXi& cell_dof_id,
-    bool parallel = false,
+    const Eigen::VectorXi& cell_dof_ids,
+    bool parallel_sub_eig = false,
     bool enable_mapping = false)
 {
     size_t num_substructures = part.offset.size() - 2;
@@ -201,6 +201,7 @@ void compute_interior_modes(
 
     int rep_sub_idx = 0; 
 
+    // Helper: Solve one substructure (Full Calculation)
     auto solve_sub = [&](size_t sub_id) {
         std::span<const size_t> substructure(part.order.data() + part.offset[sub_id], part.offset[sub_id + 1] - part.offset[sub_id]);
         Modes m;
@@ -211,27 +212,35 @@ void compute_interior_modes(
         modes[start_idx + sub_id] = std::move(m);
     };
 
-        if (enable_mapping) {
+    if (enable_mapping) {
+        // 1. Solve Reference Substructure (Sector 0)
         zcy::TIMING::TIC(fmt::format("interior modes of sub {} (SOLVE)", rep_sub_idx), true);
         solve_sub(rep_sub_idx);
         zcy::TIMING::TOC(fmt::format("interior modes of sub {} (SOLVE)", rep_sub_idx), true);
 
-        // Build Spatial Index for Reference Substructure
         const Modes& rep_modes = modes[start_idx + rep_sub_idx];
         std::span<const size_t> rep_substructure(part.order.data() + part.offset[rep_sub_idx], part.offset[rep_sub_idx + 1] - part.offset[rep_sub_idx]);
         
-        // Prepare list of DOFs for GridIndex (copy from span)
-        std::vector<size_t> rep_dofs(rep_substructure.begin(), rep_substructure.end());
-        GridIndex grid(nodes, rep_dofs);
+        // 2. Build ID Map for Reference Substructure: CellDofId -> Local Index
+        // Since we verify Internal Nodes have unique IDs, we can use a direct map.
+        std::unordered_map<int, size_t> rep_id_map;
+        rep_id_map.reserve(rep_substructure.size() / 3);
         
-        // We still use CellDofId for compute_rigid_transform to ensure robustness of alignment
-        // (Assuming Internal Nodes have valid Unique IDs, which we verified)
-        std::unordered_multimap<int, size_t> rep_cell_dof_to_local_idxs;
         for(size_t i=0; i<rep_substructure.size(); i+=3) {
             size_t global_node = rep_substructure[i] / 3;
-            rep_cell_dof_to_local_idxs.insert({cell_dof_id(global_node), i});
+            int cid = cell_dof_ids(global_node);
+            if (cid != -1) { // Should be true for all internal nodes
+                rep_id_map[cid] = i;
+            }
         }
-
+        
+        // 3. Compute Rigid Transform (SVD) for alignment
+        // We need this to rotate the mode vectors (u vector), even if we use ID for mapping.
+        // We pick the first valid matching node to determine rotation is risky if that node is origin.
+        // So we still compute robust R.
+        // Actually, for periodic structure, we KNOW the rotation is +/- 60 deg * k. 
+        // But computing it from data is safer.
+        
         #pragma omp parallel for schedule(dynamic)
         for (size_t sub_id = 0; sub_id < num_substructures; ++sub_id) {
             if (sub_id == (size_t)rep_sub_idx) continue;
@@ -245,68 +254,66 @@ void compute_interior_modes(
             m.modes.resize(substructure.size(), rep_modes.modes.cols());
             m.modes.setZero();
             
-            // 1. Compute Rigid Transform using CellDofId matches (Internal nodes)
+            // A. Compute Rotation Matrix R
             std::vector<Eigen::Vector3d> p_rep_samples, p_sub_samples;
             int sample_count = 0;
             
             for(size_t i=0; i<substructure.size(); i+=3) {
                 size_t node_global = substructure[i] / 3;
-                int cid = cell_dof_id(node_global);
+                int cid = cell_dof_ids(node_global);
                 
-                // Only use ID match if it is unique in Reference (avoiding -1 duplicates)
-                if (rep_cell_dof_to_local_idxs.count(cid) == 1) { 
-                    auto it = rep_cell_dof_to_local_idxs.find(cid);
+                auto it = rep_id_map.find(cid);
+                if (it != rep_id_map.end()) {
                     size_t rep_local_idx = it->second;
                     size_t rep_global_node = rep_modes.ids[rep_local_idx] / 3;
                     
                     p_rep_samples.push_back(nodes.col(rep_global_node));
                     p_sub_samples.push_back(nodes.col(node_global));
                     sample_count++;
-                    if (sample_count > 1000) break;
+                    if (sample_count > 100) break; // 100 points enough for R
                 }
             }
             
             auto [R, T] = compute_rigid_transform(p_rep_samples, p_sub_samples);
             
-            // 2. Map Modes using Geometric Search (ignoring IDs)
+            // B. Map Modes using ID Match + Rotation
             size_t mapped_count = 0;
             size_t missing_count = 0;
             
             for(size_t i=0; i<substructure.size(); i+=3) {
                 size_t node_global = substructure[i] / 3;
-                Eigen::Vector3d p_sub = nodes.col(node_global);
+                int cid = cell_dof_ids(node_global);
                 
-                // Inverse Transform: Find corresponding point in Reference Frame
-                // p_sub = R * p_rep + T  =>  p_rep_pred = R^T * (p_sub - T)
-                Eigen::Vector3d p_rep_pred = R.transpose() * (p_sub - T);
-                
-                // Query Spatial Index with larger tolerance (0.05 squared approx 0.0025, since RMSE was 0.02)
-                // Use tolerance 1e-2 (0.1) to be safe for 0.02 RMSE
-                size_t best_rep_local_idx = grid.query_nearest(p_rep_pred, 1e-1); 
-                
-                if (best_rep_local_idx != (size_t)-1) {
-                    mapped_count++;
+                auto it = rep_id_map.find(cid);
+                if (it != rep_id_map.end()) {
+                    size_t rep_local_idx = it->second;
+                    
                     for(int k=0; k<rep_modes.modes.cols(); ++k) {
+                        // Get mode vector from Ref (u_rep)
                         Eigen::Vector3d u_rep;
-                        u_rep(0) = rep_modes.modes(best_rep_local_idx+0, k);
-                        u_rep(1) = rep_modes.modes(best_rep_local_idx+1, k);
-                        u_rep(2) = rep_modes.modes(best_rep_local_idx+2, k);
+                        u_rep(0) = rep_modes.modes(rep_local_idx+0, k);
+                        u_rep(1) = rep_modes.modes(rep_local_idx+1, k);
+                        u_rep(2) = rep_modes.modes(rep_local_idx+2, k);
                         
+                        // Rotate vector: u_sub = R * u_rep
                         Eigen::Vector3d u_sub = R * u_rep;
+                        
                         m.modes(i+0, k) = u_sub(0);
                         m.modes(i+1, k) = u_sub(1);
                         m.modes(i+2, k) = u_sub(2);
                     }
+                    mapped_count++;
                 } else {
                     missing_count++;
+                    // For valid internal nodes, this should not happen given our analysis.
                 }
             }
             
             if (missing_count > 0) {
-                spdlog::warn("Sub {}: {} nodes missing geometric match (Tolerance 0.1). Mapped {}/{}.", 
-                    sub_id, missing_count, mapped_count, substructure.size()/3);
+                 spdlog::warn("Sub {}: {} nodes missing ID match. Mapped {}/{}.", 
+                     sub_id, missing_count, mapped_count, substructure.size()/3);
             }
-            
+
             #pragma omp critical
             {
                 modes[start_idx + sub_id] = std::move(m);
@@ -315,8 +322,8 @@ void compute_interior_modes(
         }
 
     } else {
-        if (parallel) spdlog::info("Parallel interior modes computation enabled");
-        #pragma omp parallel for schedule(dynamic) if(parallel)
+        if (parallel_sub_eig) spdlog::info("Parallel interior modes computation enabled");
+        #pragma omp parallel for schedule(dynamic) if(parallel_sub_eig)
         for (size_t sub_id = 0; sub_id < num_substructures; ++sub_id) {
             zcy::TIMING::TIC(fmt::format("interior modes of sub {}", sub_id), true);
             solve_sub(sub_id);
@@ -385,6 +392,7 @@ int main(int argc, char** argv)
     fields[args.primal_field_name] = Eigen::VectorXi();
     fields[args.dual_field_name] = Eigen::VectorXi();
     fields["CellDofId"] = Eigen::VectorXi();
+    fields["DualCellDofId"] = Eigen::VectorXi();
     
     spdlog::info("Reading partition fields from VTK: {}, {}, CellDofId", args.primal_field_name, args.dual_field_name);
     zcy::read_vtk_point_data_fields(args.mesh_path, fields);
@@ -433,7 +441,7 @@ int main(int argc, char** argv)
     }
 
     compute_interior_modes(primal_part, eigen_opts, K, M, interior_modes, nodes, fields["CellDofId"], parallel_sub_eig, true);
-    compute_interior_modes(dual_part, eigen_opts, K, M, interior_modes, nodes, fields["CellDofId"], parallel_sub_eig, true);
+    compute_interior_modes(dual_part, eigen_opts, K, M, interior_modes, nodes, fields["DualCellDofId"], parallel_sub_eig, true);
     zcy::TIMING::TOC("compute_interior_modes", true);
 
     spdlog::info("Computed {} interior modes.", interior_modes.size());

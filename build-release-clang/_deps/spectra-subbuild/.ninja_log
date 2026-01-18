@@ -1,0 +1,21 @@
+# ninja log v7
+0	11	1768681245095506696	spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-mkdir	dd10b5b73787764d
+0	11	1768681245095506696	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-mkdir	dd10b5b73787764d
+11	18	1768681245103506730	spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-download	5bfbc05a137fda04
+11	18	1768681245103506730	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-download	5bfbc05a137fda04
+18	26	1768681245110506759	spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-update	b2096ab5d30075f1
+18	26	1768681245110506759	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-update	b2096ab5d30075f1
+26	36	1768681245121506806	spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-patch	7494a5b275589b3d
+26	36	1768681245121506806	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-patch	7494a5b275589b3d
+36	44	1768681245128506835	spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-configure	bec7c1d0817b12d2
+36	44	1768681245128506835	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-configure	bec7c1d0817b12d2
+44	52	1768681245136506869	spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-build	c402f053863ac299
+44	52	1768681245136506869	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-build	c402f053863ac299
+52	60	1768681245145506907	spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-install	a8d6d2331a5ffb52
+52	60	1768681245145506907	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-install	a8d6d2331a5ffb52
+60	69	1768681245154506945	spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-test	9456b47524cff963
+60	69	1768681245154506945	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-test	9456b47524cff963
+69	82	1768681245167506999	CMakeFiles/spectra-populate-complete	423b85a16ade3e42
+69	82	1768681245167506999	spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-done	423b85a16ade3e42
+69	82	1768681245167506999	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/CMakeFiles/spectra-populate-complete	423b85a16ade3e42
+69	82	1768681245167506999	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-done	423b85a16ade3e42

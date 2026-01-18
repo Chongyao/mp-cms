@@ -1,0 +1,44 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "GNU",
+	"compiler-simulate-id" : "",
+	"config" : "Release",
+	"cxx-modules" : {},
+	"database-info" : null,
+	"dir-cur-bld" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/CMakeFiles/FortranCInterface",
+	"dir-cur-src" : "/usr/share/cmake/Modules/FortranCInterface",
+	"dir-top-bld" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/CMakeFiles/FortranCInterface",
+	"dir-top-src" : "/usr/share/cmake/Modules/FortranCInterface",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : [],
+	"language" : "Fortran",
+	"linked-target-dirs" : [],
+	"module-dir" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/CMakeFiles/FortranCInterface",
+	"sources" : 
+	{
+		"CMakeFiles/myfort.dir/my_module.f90.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/usr/share/cmake/Modules/FortranCInterface/my_module.f90"
+		},
+		"CMakeFiles/myfort.dir/my_sub.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/usr/share/cmake/Modules/FortranCInterface/my_sub.f"
+		},
+		"CMakeFiles/myfort.dir/mymodule.f90.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/usr/share/cmake/Modules/FortranCInterface/mymodule.f90"
+		},
+		"CMakeFiles/myfort.dir/mysub.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/usr/share/cmake/Modules/FortranCInterface/mysub.f"
+		}
+	},
+	"submodule-ext" : ".smod",
+	"submodule-sep" : "@"
+}

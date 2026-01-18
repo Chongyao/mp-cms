@@ -1,0 +1,5 @@
+ninja_dyndep_version = 1.0
+build _deps/suitesparse-build/AMD/CMakeFiles/AMD.dir/Source/amd.f.o: dyndep
+
+build _deps/suitesparse-build/AMD/CMakeFiles/AMD.dir/Source/amdbar.f.o: dyndep
+

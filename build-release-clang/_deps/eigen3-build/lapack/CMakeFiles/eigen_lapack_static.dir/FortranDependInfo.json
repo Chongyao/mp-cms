@@ -1,0 +1,218 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "GNU",
+	"compiler-simulate-id" : "",
+	"config" : "Release",
+	"cxx-modules" : {},
+	"database-info" : null,
+	"dir-cur-bld" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/eigen3-build/lapack",
+	"dir-cur-src" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack",
+	"dir-top-bld" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang",
+	"dir-top-src" : "/home/zcy/workspace/projects/mp-cms-period",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : 
+	[
+		"/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3",
+		"/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/../blas"
+	],
+	"language" : "Fortran",
+	"linked-target-dirs" : [],
+	"module-dir" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/eigen3-build/lapack",
+	"sources" : 
+	{
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/clacgv.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/clacgv.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/cladiv.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/cladiv.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/clarf.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/clarf.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/clarfb.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/clarfb.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/clarfg.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/clarfg.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/clarft.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/clarft.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/dladiv.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/dladiv.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/dlamch.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/dlamch.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/dlapy2.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/dlapy2.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/dlapy3.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/dlapy3.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/dlarf.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/dlarf.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/dlarfb.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/dlarfb.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/dlarfg.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/dlarfg.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/dlarft.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/dlarft.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/dsecnd_NONE.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/dsecnd_NONE.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/ilaclc.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/ilaclc.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/ilaclr.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/ilaclr.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/iladlc.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/iladlc.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/iladlr.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/iladlr.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/ilaslc.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/ilaslc.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/ilaslr.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/ilaslr.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/ilazlc.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/ilazlc.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/ilazlr.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/ilazlr.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/second_NONE.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/second_NONE.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/sladiv.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/sladiv.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/slamch.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/slamch.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/slapy2.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/slapy2.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/slapy3.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/slapy3.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/slarf.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/slarf.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/slarfb.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/slarfb.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/slarfg.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/slarfg.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/slarft.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/slarft.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/zlacgv.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/zlacgv.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/zladiv.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/zladiv.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/zlarf.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/zlarf.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/zlarfb.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/zlarfb.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/zlarfg.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/zlarfg.f"
+		},
+		"_deps/eigen3-build/lapack/CMakeFiles/eigen_lapack_static.dir/zlarft.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/eigen3/79df2753a2224dc58bd679da5ec52298f9a7a7c0/Eigen3/lapack/zlarft.f"
+		}
+	},
+	"submodule-ext" : ".smod",
+	"submodule-sep" : "@"
+}

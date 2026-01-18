@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-build/CMakeFiles/CheckFortran/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

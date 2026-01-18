@@ -1,0 +1,21 @@
+# ninja log v7
+0	10	1768681240164485974	suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-mkdir	6f01de9fd325ee12
+0	10	1768681240164485974	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-mkdir	6f01de9fd325ee12
+10	17	1768681240172486008	suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-download	1598c39137503c80
+10	17	1768681240172486008	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-download	1598c39137503c80
+17	26	1768681240181486046	suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-update	9b4cc4237cdfc14e
+17	26	1768681240181486046	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-update	9b4cc4237cdfc14e
+26	47	1768681240201486130	suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-patch	a84b3d54338b52d
+26	47	1768681240201486130	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-patch	a84b3d54338b52d
+47	56	1768681240211486172	suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-configure	e56388257b75da95
+47	56	1768681240211486172	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-configure	e56388257b75da95
+56	65	1768681240220486209	suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-build	127cd5e968f972c2
+56	65	1768681240220486209	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-build	127cd5e968f972c2
+65	74	1768681240228486243	suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-install	f512f49da2933f2c
+65	74	1768681240228486243	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-install	f512f49da2933f2c
+74	82	1768681240237486281	suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-test	52923cbbd1d8f160
+74	82	1768681240237486281	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-test	52923cbbd1d8f160
+82	94	1768681240249486331	CMakeFiles/suitesparse-populate-complete	9111c041313f7b82
+82	94	1768681240249486331	suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-done	9111c041313f7b82
+82	94	1768681240249486331	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/CMakeFiles/suitesparse-populate-complete	9111c041313f7b82
+82	94	1768681240249486331	/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-done	9111c041313f7b82

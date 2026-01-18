@@ -1,0 +1,61 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "GNU",
+	"compiler-simulate-id" : "",
+	"config" : "Release",
+	"cxx-modules" : {},
+	"database-info" : null,
+	"dir-cur-bld" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-build/AMD",
+	"dir-cur-src" : "/home/zcy/cpm_source_cache/Release-Clang/suitesparse/513c29a16f15e11f4a7b6a5c9916740d8a93550e/SuiteSparse/AMD",
+	"dir-top-bld" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang",
+	"dir-top-src" : "/home/zcy/workspace/projects/mp-cms-period",
+	"exports" : 
+	[
+		{
+			"cxx-module-info-dir" : "",
+			"destination" : "lib/cmake/AMD",
+			"export-name" : "AMD_static",
+			"export-prefix" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-build/AMD/CMakeFiles/Export/a07fb34408483767aebed45ff5037e66",
+			"filesystem-export-name" : "AMD__static",
+			"install" : true,
+			"namespace" : "SuiteSparse::"
+		},
+		{
+			"cxx-module-info-dir" : "",
+			"destination" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-build/AMD",
+			"export-name" : "AMD_static",
+			"export-prefix" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-build/AMD",
+			"filesystem-export-name" : "AMD__static",
+			"install" : false,
+			"namespace" : "SuiteSparse::"
+		}
+	],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : 
+	[
+		"_deps/suitesparse-build/AMD",
+		"/home/zcy/cpm_source_cache/Release-Clang/suitesparse/513c29a16f15e11f4a7b6a5c9916740d8a93550e/SuiteSparse/AMD",
+		"/home/zcy/cpm_source_cache/Release-Clang/suitesparse/513c29a16f15e11f4a7b6a5c9916740d8a93550e/SuiteSparse/AMD/Source",
+		"/home/zcy/cpm_source_cache/Release-Clang/suitesparse/513c29a16f15e11f4a7b6a5c9916740d8a93550e/SuiteSparse/AMD/Include",
+		"/home/zcy/cpm_source_cache/Release-Clang/suitesparse/513c29a16f15e11f4a7b6a5c9916740d8a93550e/SuiteSparse/SuiteSparse_config"
+	],
+	"language" : "Fortran",
+	"linked-target-dirs" : [],
+	"module-dir" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-build/AMD",
+	"sources" : 
+	{
+		"_deps/suitesparse-build/AMD/CMakeFiles/AMD_static.dir/Source/amd.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/suitesparse/513c29a16f15e11f4a7b6a5c9916740d8a93550e/SuiteSparse/AMD/Source/amd.f"
+		},
+		"_deps/suitesparse-build/AMD/CMakeFiles/AMD_static.dir/Source/amdbar.f.o" : 
+		{
+			"language" : "Fortran",
+			"source" : "/home/zcy/cpm_source_cache/Release-Clang/suitesparse/513c29a16f15e11f4a7b6a5c9916740d8a93550e/SuiteSparse/AMD/Source/amdbar.f"
+		}
+	},
+	"submodule-ext" : ".smod",
+	"submodule-sep" : "@"
+}

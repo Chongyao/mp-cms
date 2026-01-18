@@ -1,0 +1,6 @@
+# This is a generated file and its contents are an internal implementation detail.
+# The update step will be re-executed if anything in this file changes.
+# No other meaning or use of this file is supported.
+
+command=git;restore;CHOLMOD/Partition/cholmod_metis_wrapper.c;CHOLMOD/SuiteSparse_metis/include/metis.h;CHOLMOD/SuiteSparse_metis/libmetis/frename.c;CHOLMOD/SuiteSparse_metis/libmetis/meshpart.c;SuiteSparse_config/CMakeLists.txt;&&;git;apply;/home/zcy/workspace/projects/mp-cms-period/cmake/suitesparse_expose_metis.patch
+work_dir=/home/zcy/cpm_source_cache/Release-Clang/suitesparse/513c29a16f15e11f4a7b6a5c9916740d8a93550e/SuiteSparse

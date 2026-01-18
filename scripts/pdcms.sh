@@ -194,8 +194,8 @@ find_partition_file() {
     local target_np="$3"
     local algo="$4"    # Optional: expected algorithm name
 
-    # Priority 1: Exact match with algorithm name (for balanced-* algorithms)
-    if [[ "$algo" == balanced* ]]; then
+    # Priority 1: Exact match with algorithm name (for balanced-* and metis-* algorithms)
+    if [[ "$algo" == balanced* ]] || [[ "$algo" == metis* ]]; then
         local found=""
         # We process find output line by line
         while read -r f; do
@@ -205,6 +205,7 @@ find_partition_file() {
                 local ny="${BASH_REMATCH[2]}"
                 local nz="${BASH_REMATCH[3]}"
                 local total=$((nx * ny * nz))
+                # For metis-pd, nx*ny*nz might be just the total NP if we set nx=NP, ny=1, nz=1
                 if [ "$total" = "$target_np" ]; then
                     echo "$f"
                     return 0

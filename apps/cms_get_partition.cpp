@@ -85,25 +85,35 @@ void process_mesh_partition(const std::string& out_path,
     }
 
     Eigen::Matrix<double, 3, Eigen::Dynamic> rotated_verts;
-    if (np != 0) {
+    // Determine if rotation should be applied
+    // Original logic implied rotation is coupled with auto-detection (np != 0), 
+    // but if disable_rotate is set, we must not rotate.
+    if (!disable_rotate && np != 0) {
         rotated_verts = zcy::rotate_to_axis_aligned(verts);
+    } else {
+        rotated_verts = verts;
+    }
+
+    if (np != 0) {
         Eigen::Vector3d min_coords = rotated_verts.rowwise().minCoeff();
         Eigen::Vector3d max_coords = rotated_verts.rowwise().maxCoeff();
         Eigen::Vector3d extent = max_coords - min_coords;
         Eigen::Index longest_axis = 0;
         extent.maxCoeff(&longest_axis);
+        std::cout << "Bounding box: " << min_coords.transpose() << " to " << max_coords.transpose() << "\n";
+        std::cout << "Extent: " << extent.transpose() << "\n";
+        std::cout << "Longest axis: " << longest_axis << "\n";
+        
         if (longest_axis == 0) {
             nx = np;
+            ny = 1; nz = 1;
         } else if (longest_axis == 1) {
             ny = np;
+            nx = 1; nz = 1;
         } else {
             nz = np;
+            nx = 1; ny = 1;
         }
-    } else {
-        rotated_verts = verts;
-    }
-    if (disable_rotate) {
-        rotated_verts = verts;
     }
 
     std::vector<zcy::cms_partition> partitions;

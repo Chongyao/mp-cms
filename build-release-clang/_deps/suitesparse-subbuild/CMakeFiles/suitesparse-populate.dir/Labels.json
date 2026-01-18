@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/CMakeFiles/suitesparse-populate"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/CMakeFiles/suitesparse-populate.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/CMakeFiles/suitesparse-populate-complete.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-build.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-configure.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-download.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-install.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-mkdir.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-patch.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-test.rule"
+		},
+		{
+			"file" : "/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/suitesparse-subbuild/suitesparse-populate-prefix/src/suitesparse-populate-stamp/suitesparse-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"suitesparse-populate"
+		],
+		"name" : "suitesparse-populate"
+	}
+}

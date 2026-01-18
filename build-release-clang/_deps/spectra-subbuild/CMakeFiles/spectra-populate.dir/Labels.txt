@@ -1,0 +1,14 @@
+# Target labels
+ spectra-populate
+# Source files and their labels
+/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/CMakeFiles/spectra-populate
+/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/CMakeFiles/spectra-populate.rule
+/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/CMakeFiles/spectra-populate-complete.rule
+/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-build.rule
+/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-configure.rule
+/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-download.rule
+/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-install.rule
+/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-mkdir.rule
+/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-patch.rule
+/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-test.rule
+/home/zcy/workspace/projects/mp-cms-period/build-release-clang/_deps/spectra-subbuild/spectra-populate-prefix/src/spectra-populate-stamp/spectra-populate-update.rule
